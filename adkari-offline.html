@@ -27,6 +27,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 #hm h1{margin:6px 0 0;text-align:center;font:800 24px 'Tajawal','Noto Sans Arabic','Segoe UI','Geeza Pro',Tahoma,sans-serif}
 #bis{text-align:center;color:var(--g);font-size:30px;margin-top:14px}
 #dt{text-align:center;color:var(--mu);font:500 12px 'Tajawal','Noto Sans Arabic','Segoe UI','Geeza Pro',Tahoma,sans-serif;margin:4px 0 18px}
+#ins{display:block;margin:0 auto 16px;background:var(--g);color:#04210f;border-radius:999px;padding:9px 22px;font:800 14px 'Tajawal','Noto Sans Arabic','Segoe UI','Geeza Pro',Tahoma,sans-serif}#ins[hidden]{display:none}
 .card{background:var(--cd);border-radius:22px;padding:16px}
 .hd{display:flex;align-items:center;gap:12px;margin-bottom:14px}
 .hd .ic{width:42px;height:42px;border-radius:50%;background:var(--cd2);display:grid;place-items:center;color:#e8b84a}
@@ -104,6 +105,7 @@ button:focus-visible{outline:2px solid var(--g);outline-offset:2px}
   <h1>أذكاري</h1>
   <div id="bis">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
   <div id="dt"></div>
+  <button id="ins" hidden>تثبيت التطبيق على الشاشة</button>
   <div class="card">
    <div class="hd"><div class="ic" id="gi"></div><div><b id="gt"></b><small id="gs"></small></div><div class="pc"><svg width="46" height="46" viewBox="0 0 46 46"><circle cx="23" cy="23" r="19" fill="none" stroke="rgba(128,128,128,.25)" stroke-width="4"/><circle id="pa" cx="23" cy="23" r="19" fill="none" stroke="#22a85a" stroke-width="4" stroke-linecap="round" stroke-dasharray="119.4" stroke-dashoffset="119.4" style="transition:stroke-dashoffset .6s"/></svg><span id="pp"></span></div></div>
    <div class="list" id="ls"></div>
@@ -239,7 +241,7 @@ try{
  $('#dt').textContent=hj+' • '+gr;
 }catch(e){}
 let cat,i,L;
-function open(k){cat=k;L=C[k].l;const ps=st.pos&&st.pos[k];i=Number.isInteger(ps)&&ps>=0&&ps<L.length?ps:L.findIndex((x,j)=>cnt(k,j)<x.c);if(i<0)i=0;$('#hm').classList.remove('on');$('#rd').classList.add('on');paint(false)}
+function open(k){cat=k;L=C[k].l;const ps=st.pos&&st.pos[k];i=Number.isInteger(ps)&&ps>=0&&ps<L.length?ps:L.findIndex((x,j)=>cnt(k,j)<x.c);if(i<0)i=0;$('#hm').classList.remove('on');$('#rd').classList.add('on');try{history.pushState({r:1},'')}catch(e){}paint(false)}
 let nt,ptT;
 function txt(){const x=L[i];$('#t').innerHTML=x.t.replace(/\n/g,'<br><br>');$('#f').textContent=x.f;$('#tw').scrollTop=0}
 let sw=0;
@@ -285,11 +287,13 @@ function finish(){
  $('#cf').innerHTML=Array.from({length:12},(_,q)=>{const a=q/12*6.28,r=70+Math.random()*30;return `<i style="--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px;background:${['#22a85a','#e8b84a','#3b9ae1','#e05a7a'][q%4]}"></i>`}).join('');
  $('#dl').classList.add('on');
 }
-$('#dn').onclick=()=>{$('#dl').classList.remove('on');back()};
+$('#dn').onclick=()=>{$('#dl').classList.remove('on');goHome()};
 $('#ud').onclick=()=>{$('#dl').classList.remove('on');const x=L[L.length-1];setc(cat,L.length-1,x.c-1);i=L.length-1;paint()};
+function goHome(){if(history.state&&history.state.r)history.back();else back()}
+addEventListener('popstate',()=>{if($('#rd').classList.contains('on')){$('#dl').classList.remove('on');back()}});
 function back(){$('#rd').classList.remove('on');$('#hm').classList.add('on');home()}
 $('#bk').innerHTML=IC.bk;$('#un').innerHTML=IC.un;$('#th').innerHTML=IC.mo;$('#st').innerHTML=IC.st;
-$('#bk').onclick=back;
+$('#bk').onclick=goHome;
 $('#pv').innerHTML=IC.bk;$('#nxb').innerHTML=sv('<path d="M19 12H5m6-6-6 6 6 6"/>');
 $('#pv').onclick=()=>{clearTimeout(nt);prev()};
 $('#nxb').onclick=()=>{clearTimeout(nt);if(i<L.length-1){i++;paint(true,1)}};
@@ -322,6 +326,11 @@ rd.addEventListener('pointerup',e=>{rel();if(!P||e.pointerId!==P.id)return;const
   if(n>=0&&n<L.length&&(Math.abs(dx)>60||(v>.35&&Math.abs(dx)>20))){i=n;vib();paint(true,dir)}else spring();return}
  if(Math.abs(dx)<12&&Math.abs(dy)<12)tap(e.clientX,e.clientY)});
 document.addEventListener('keydown',e=>{if(!$('#rd').classList.contains('on'))return;if((e.key===' '||e.key==='Enter')&&!e.target.closest('.top')){e.preventDefault();tap()}if(e.key==='ArrowLeft'){i<L.length-1&&(i++,paint(true,1))}if(e.key==='ArrowRight')prev()});
+let dp=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('#ins').hidden=false});
+$('#ins').onclick=async()=>{if(!dp)return;dp.prompt();try{await dp.userChoice}catch(e){}dp=null;$('#ins').hidden=true};
+addEventListener('appinstalled',()=>{$('#ins').hidden=true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&st.d!==day()){const f=st.fs;st={d:day(),p:{},fs:f};flushSave();if($('#rd').classList.contains('on'))back();else home()}});
 applyFs();home();
 
 </script>
